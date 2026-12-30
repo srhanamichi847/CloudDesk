@@ -72,9 +72,10 @@ def default_config_dir() -> Path:
 def carpeta_por_defecto(proveedor: str) -> Path:
     """Carpeta local de espejo por defecto para un proveedor."""
     nombre = {"google": "GoogleDrive", "onedrive": "OneDrive"}.get(proveedor, proveedor)
-    # ``home_del_usuario`` devuelve el home real del host también bajo Flatpak,
-    # donde ``~/Gonduo`` está expuesto con ``--filesystem=~/Gonduo:create``.
-    return rutas.home_del_usuario() / "Gonduo" / nombre
+    # ``carpeta_espejo_raiz`` devuelve el home real del host también bajo Flatpak
+    # (donde ``~/Gonduo`` está expuesto con ``--filesystem=~/Gonduo:create``) y,
+    # en desarrollo local, cambia a ``~/GonduoSync`` para no usar el repo.
+    return rutas.carpeta_espejo_raiz() / nombre
 
 
 @dataclass

@@ -77,7 +77,7 @@ class GestorPerfiles:
         self.espejo_base = (
             Path(espejo_base)
             if espejo_base is not None
-            else rutas.home_del_usuario() / "Gonduo"
+            else rutas.carpeta_espejo_raiz()
         )
 
     # ------------------------------------------------------------------

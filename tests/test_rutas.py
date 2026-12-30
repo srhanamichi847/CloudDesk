@@ -25,6 +25,24 @@ def test_dirs_por_defecto_siguen_xdg(tmp: Path, monkeypatch) -> None:
     assert rutas.ajustes_file() == tmp / "config" / "gonduo" / "ajustes.json"
 
 
+def test_carpeta_espejo_raiz_evita_colision_con_codigo(tmp: Path, monkeypatch) -> None:
+    """Si ~/Gonduo es el código fuente, el espejo pasa a ~/GonduoSync."""
+    home = tmp / "home"
+    home.mkdir()
+    monkeypatch.setattr(rutas, "home_del_usuario", lambda: home)
+
+    # Sin código fuente presente: se usa la ruta por defecto.
+    assert rutas.carpeta_espejo_raiz() == home / "Gonduo"
+
+    # Con el repositorio en ~/Gonduo: se evita mezclar datos con el código.
+    repo = home / "Gonduo"
+    repo.mkdir()
+    (repo / "Gonduo.py").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
+    (repo / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    assert rutas.es_directorio_del_codigo(repo)
+    assert rutas.carpeta_espejo_raiz() == home / "GonduoSync"
+
+
 def test_migrar_estado_legado(tmp: Path, monkeypatch) -> None:
     data = tmp / "data"
     config = tmp / "config"

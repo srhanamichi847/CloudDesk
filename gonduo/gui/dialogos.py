@@ -523,7 +523,7 @@ def _carpeta_espejo(gestor, proveedor: str, alias: str) -> Path:
     carpeta = {"google": "GoogleDrive", "onedrive": "OneDrive"}.get(
         proveedor, proveedor
     )
-    return rutas.home_del_usuario() / "Gonduo" / carpeta / rutas.slugificar(alias)
+    return rutas.carpeta_espejo_raiz() / carpeta / rutas.slugificar(alias)
 
 
 def _reubicar_config(config: Config, gestor, proveedor: str, alias: str) -> None:

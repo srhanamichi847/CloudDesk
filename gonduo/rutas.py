@@ -86,6 +86,35 @@ def home_del_usuario() -> Path:
     return Path.home()
 
 
+#: Nombre de la carpeta espejo por defecto y su alternativa para desarrollo.
+ESPECHO_DIR = "Gonduo"
+ESPECHO_DIR_DEV = "GonduoSync"
+
+
+def es_directorio_del_codigo(ruta: Path) -> bool:
+    """¿``ruta`` es el directorio raíz del código fuente de Gonduo?
+
+    Se usa para detectar la colisión entre la carpeta espejo (``~/Gonduo``) y
+    el propio repositorio cuando la app se ejecuta desde el código fuente.
+    """
+    return (ruta / "Gonduo.py").is_file() and (ruta / "pyproject.toml").is_file()
+
+
+def carpeta_espejo_raiz() -> Path:
+    """Raíz de las carpetas espejo (``~/Gonduo``).
+
+    Si ``~/Gonduo`` coincide con el directorio del código fuente (desarrollo
+    local), se usa ``~/GonduoSync`` para no mezclar los archivos sincronizados
+    con el repositorio. Los perfiles guardan la ruta resuelta, así que esto
+    solo afecta a cuentas nuevas o a las que aún usan la ruta por defecto.
+    """
+    home = home_del_usuario()
+    raiz = home / ESPECHO_DIR
+    if es_directorio_del_codigo(raiz):
+        raiz = home / ESPECHO_DIR_DEV
+    return raiz
+
+
 #: Cache del ``$HOME`` del host resuelto con ``flatpak-spawn`` (``None`` = sin dato).
 _HOME_HOST: Path | None = None
 _home_host_consultado = False
@@ -160,7 +189,7 @@ def _ajustar_espejo_y_registro() -> None:
     """Renombra ``~/CloudWorkspace`` → ``~/Gonduo`` y corrige ``perfiles.json``."""
     home = home_del_usuario()
     antiguo = home / "CloudWorkspace"
-    nuevo = home / "Gonduo"
+    nuevo = carpeta_espejo_raiz()
     if antiguo.is_dir() and not nuevo.exists():
         with contextlib.suppress(OSError):
             antiguo.rename(nuevo)
