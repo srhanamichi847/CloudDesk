@@ -13,6 +13,7 @@ mover la carpeta no rompe la base de datos.
 from __future__ import annotations
 
 import fcntl
+import functools
 import logging
 import sqlite3
 import threading
@@ -104,6 +105,25 @@ class Registro:
         return f"<Registro {self.local_path!r} id={self.file_id[:8]} md5={(self.md5 or '')[:8]}>"
 
 
+def _si_cerrada(default):
+    """Decorador: si la base ya se cerró, devuelve ``default`` sin tocar SQLite.
+
+    ``default`` puede ser un valor literal (``None``, ``0``) o un callable
+    (``list``) para devolver un objeto nuevo en cada llamada.
+    """
+
+    def decorador(func):
+        @functools.wraps(func)
+        def envoltura(self, *args, **kwargs):
+            if self._cerrada:
+                return default() if callable(default) else default
+            return func(self, *args, **kwargs)
+
+        return envoltura
+
+    return decorador
+
+
 class EstadoDB:
     """Acceso thread-safe al estado local."""
 
@@ -111,6 +131,7 @@ class EstadoDB:
         db_path.parent.mkdir(parents=True, exist_ok=True)
         self.db_path = db_path
         self._lock = threading.RLock()
+        self._cerrada = False
         self.conn = sqlite3.connect(str(db_path), check_same_thread=False, timeout=30)
         self.conn.row_factory = sqlite3.Row
         with self._lock:
@@ -140,9 +161,13 @@ class EstadoDB:
 
     def close(self) -> None:
         with self._lock:
+            if self._cerrada:
+                return
+            self._cerrada = True
             self.conn.close()
 
     # -- meta ------------------------------------------------------------
+    @_si_cerrada(None)
     def obtener_meta(self, clave: str, default: str | None = None) -> str | None:
         with self._lock:
             row = self.conn.execute(
@@ -150,6 +175,7 @@ class EstadoDB:
             ).fetchone()
         return row["valor"] if row else default
 
+    @_si_cerrada(None)
     def guardar_meta(self, clave: str, valor: str) -> None:
         with self._lock:
             self.conn.execute(
@@ -158,6 +184,7 @@ class EstadoDB:
             self.conn.commit()
 
     # -- archivos --------------------------------------------------------
+    @_si_cerrada(None)
     def obtener(self, file_id: str) -> Registro | None:
         with self._lock:
             row = self.conn.execute(
@@ -165,6 +192,7 @@ class EstadoDB:
             ).fetchone()
         return Registro(row) if row else None
 
+    @_si_cerrada(None)
     def obtener_por_ruta(self, rel_path: str) -> Registro | None:
         with self._lock:
             row = self.conn.execute(
@@ -172,11 +200,13 @@ class EstadoDB:
             ).fetchone()
         return Registro(row) if row else None
 
+    @_si_cerrada(list)
     def listar(self) -> list[Registro]:
         with self._lock:
             rows = self.conn.execute("SELECT * FROM archivos").fetchall()
         return [Registro(r) for r in rows]
 
+    @_si_cerrada(list)
     def listar_por_padre(self, parent_id: str) -> list[Registro]:
         with self._lock:
             rows = self.conn.execute(
@@ -184,10 +214,12 @@ class EstadoDB:
             ).fetchall()
         return [Registro(r) for r in rows]
 
+    @_si_cerrada(0)
     def contar(self) -> int:
         with self._lock:
             return int(self.conn.execute("SELECT COUNT(*) FROM archivos").fetchone()[0])
 
+    @_si_cerrada(None)
     def upsert(self, **campos) -> None:
         """Inserta o actualiza un registro por ``file_id`` sin perder flags.
 
@@ -217,6 +249,7 @@ class EstadoDB:
             self.conn.execute(sql, valores)
             self.conn.commit()
 
+    @_si_cerrada(None)
     def actualizar_flags(
         self,
         file_id: str,
@@ -245,6 +278,7 @@ class EstadoDB:
             )
             self.conn.commit()
 
+    @_si_cerrada(None)
     def actualizar_md5(self, file_id: str, md5: str, mtime: float, size: int) -> None:
         with self._lock:
             self.conn.execute(
@@ -254,6 +288,7 @@ class EstadoDB:
             )
             self.conn.commit()
 
+    @_si_cerrada(None)
     def mover(self, file_id: str, nuevo_rel_path: str) -> None:
         with self._lock:
             self.conn.execute(
@@ -262,12 +297,14 @@ class EstadoDB:
             )
             self.conn.commit()
 
+    @_si_cerrada(None)
     def olvidar(self, file_id: str) -> None:
         with self._lock:
             self.conn.execute("DELETE FROM archivos WHERE file_id = ?", (file_id,))
             self.conn.commit()
 
     # -- cola de pendientes ---------------------------------------------
+    @_si_cerrada(None)
     def encolar(self, tipo: str, rel_path: str) -> None:
         with self._lock:
             self.conn.execute(
@@ -276,6 +313,7 @@ class EstadoDB:
             )
             self.conn.commit()
 
+    @_si_cerrada(None)
     def desencolar(self, tipo: str, rel_path: str) -> None:
         with self._lock:
             self.conn.execute(
@@ -283,6 +321,7 @@ class EstadoDB:
             )
             self.conn.commit()
 
+    @_si_cerrada(list)
     def pendientes(self) -> list[tuple[str, str]]:
         with self._lock:
             rows = self.conn.execute(

@@ -243,6 +243,36 @@ def test_ignore_patterns():
         print("OK  patrones de ignorados")
 
 
+def test_base_cerrada_no_rompe_operaciones():
+    with tempfile.TemporaryDirectory() as t:
+        db = EstadoDB(Path(t) / "estado.db")
+        db.upsert(
+            file_id="f1",
+            local_path="a.txt",
+            nombre="a.txt",
+            mime="text/plain",
+            es_carpeta=0,
+        )
+        db.close()
+
+        # Tras cerrar, ninguna operación debe lanzar excepción.
+        assert db.obtener("f1") is None
+        assert db.obtener_por_ruta("a.txt") is None
+        assert db.listar() == []
+        assert db.listar_por_padre("raiz") == []
+        assert db.contar() == 0
+        assert db.pendientes() == []
+        db.upsert(
+            file_id="f2",
+            local_path="b.txt",
+            nombre="b.txt",
+            mime="text/plain",
+            es_carpeta=0,
+        )
+        db.close()  # idempotente
+        print("OK  base cerrada no rompe")
+
+
 if __name__ == "__main__":
     test_ignore_patterns()
     test_subida_local()

@@ -17,6 +17,7 @@ falsa en las pruebas unitarias sin tocar la red.
 from __future__ import annotations
 
 import logging
+import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
@@ -40,7 +41,7 @@ TOKEN_INICIAL = "@delta:inicio"
 LIMITE_SIMPLE = 4 << 20          # 4 MiB: a partir de aquí, upload session
 BLOQUE_SESION = 10 << 20         # múltiplo de 320 KiB recomendado por Microsoft
 SELECCION_ITEM = (
-    "id,name,size,lastModifiedDateTime,folder,file,specialFolder,parentReference,deleted,root,webUrl"
+    "id,name,size,lastModifiedDateTime,folder,file,specialFolder/name,parentReference,deleted,root,webUrl"
 )
 SELECCION_DELTA = SELECCION_ITEM
 
@@ -49,10 +50,39 @@ def _q(valor: str) -> str:
     return quote(valor, safe="")
 
 
+#: Nombres localizados con los que OneDrive expone la bóveda personal
+#: (Personal Vault), ya sin acentos ni mayúsculas. Solo se usan como red de
+#: seguridad cuando ``specialFolder`` no llega en la respuesta.
+NOMBRES_BOVEDA = {
+    "personal vault",
+    "almacen personal",
+    "cofre pessoal",
+    "coffre-fort personnel",
+    "personlicher tresor",
+    "cassaforte personale",
+    "persoonlijke kluis",
+}
+
+
+def _nombre_boveda(nombre: str) -> bool:
+    """¿El nombre corresponde a la bóveda personal de OneDrive?"""
+    normalizado = (
+        unicodedata.normalize("NFKD", nombre)
+        .encode("ascii", "ignore")
+        .decode()
+        .lower()
+    )
+    return normalizado in NOMBRES_BOVEDA
+
+
 def archivo_desde_graph(item: dict, padre: str | None = None) -> ArchivoRemoto:
     """Traduce un ``driveItem`` de Graph a ``ArchivoRemoto`` neutro."""
     es_carpeta = "folder" in item and item.get("folder") is not None
-    especial = (item.get("specialFolder") or {}).get("name")
+    especial = item.get("specialFolder")
+    if isinstance(especial, dict):
+        especial = especial.get("name")
+    if not especial and _nombre_boveda(item.get("name") or ""):
+        especial = "personalVault"
     facet_file = item.get("file") or {}
     hashes = facet_file.get("hashes") or {}
     sha1 = hashes.get("sha1Hash")

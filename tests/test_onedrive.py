@@ -113,6 +113,18 @@ def test_archivo_desde_graph_detecta_boveda_personal() -> None:
     assert archivo.es_boveda_personal
     assert archivo.es_carpeta
 
+    # Red de seguridad: si specialFolder no llega, se detecta por el nombre.
+    solo_nombre = archivo_desde_graph(
+        {
+            "id": "boveda-2",
+            "name": "Personal Vault",
+            "size": 0,
+            "lastModifiedDateTime": "2024-05-01T10:00:00Z",
+            "parentReference": {"id": "raiz"},
+        }
+    )
+    assert solo_nombre.es_boveda_personal
+
     normal = archivo_desde_graph(_item_carpeta())
     assert not normal.es_boveda_personal
 
