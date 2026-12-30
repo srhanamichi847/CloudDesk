@@ -27,3 +27,7 @@ build-dir/
 .flatpak-builder/
 flatpak/python3-requirements.json
 *.flatpak
+
+# Carpetas espejo locales (datos personales, NUNCA subir)
+OneDrive/
+GoogleDrive/

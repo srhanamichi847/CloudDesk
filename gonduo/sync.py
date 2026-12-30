@@ -377,6 +377,9 @@ class MotorSync:
         while pila:
             padre = pila.pop()
             for hijo in self.drive.listar_hijos(padre):
+                if hijo.es_boveda_personal:
+                    log.debug("Bóveda personal de OneDrive ignorada: %s", hijo.name)
+                    continue
                 self.remoto[hijo.id] = hijo
                 if hijo.es_carpeta:
                     pila.append(hijo.id)
@@ -854,6 +857,10 @@ class MotorSync:
 
         if archivo.es_shortcut:
             log.debug("Atajo ignorado: %s", archivo.name)
+            return
+
+        if archivo.es_boveda_personal:
+            log.debug("Bóveda personal de OneDrive ignorada: %s", archivo.name)
             return
 
         rel = self.rel_de_remoto(file_id)

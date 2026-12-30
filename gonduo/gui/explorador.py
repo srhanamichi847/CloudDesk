@@ -218,7 +218,7 @@ class ModeloExplorador(QAbstractTableModel):
         self._dir_rel = dir_rel.strip("/")
         entradas: list[Entrada] = []
         for archivo in archivos:
-            if archivo.es_shortcut:
+            if archivo.es_shortcut or archivo.es_boveda_personal:
                 continue
             entrada = Entrada.desde_remoto(archivo, carpeta_id, dir_rel=self._dir_rel)
             if self._motor is not None and entrada.rel_espejo:

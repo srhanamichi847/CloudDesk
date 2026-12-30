@@ -97,6 +97,26 @@ def test_archivo_desde_graph_normaliza_sha1() -> None:
     assert carpeta.mime_type == FOLDER_MIME
 
 
+def test_archivo_desde_graph_detecta_boveda_personal() -> None:
+    # La bóveda personal (Personal Vault) de OneDrive viene como carpeta
+    # cifrada: hay que marcarla para no intentar descargarla (Graph 404).
+    item = {
+        "id": "boveda-1",
+        "name": "Almacén personal",
+        "size": 0,
+        "lastModifiedDateTime": "2024-05-01T10:00:00Z",
+        "folder": {"childCount": 0},
+        "specialFolder": {"name": "personalVault"},
+        "parentReference": {"id": "raiz"},
+    }
+    archivo = archivo_desde_graph(item)
+    assert archivo.es_boveda_personal
+    assert archivo.es_carpeta
+
+    normal = archivo_desde_graph(_item_carpeta())
+    assert not normal.es_boveda_personal
+
+
 def test_raiz_y_listar_hijos_paginado() -> None:
     def manejador(metodo, url, kwargs):
         if url.endswith("/me/drive/root"):

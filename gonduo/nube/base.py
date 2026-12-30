@@ -56,6 +56,7 @@ class ArchivoRemoto:
         "parents",
         "trashed",
         "shortcut_target",
+        "special_folder",
         "web_url",
     )
 
@@ -70,6 +71,7 @@ class ArchivoRemoto:
         parents: list[str] | None = None,
         trashed: bool = False,
         shortcut_target: str | None = None,
+        special_folder: str | None = None,
         web_url: str | None = None,
     ) -> None:
         self.id = id
@@ -81,6 +83,7 @@ class ArchivoRemoto:
         self.parents = parents if parents is not None else []
         self.trashed = trashed
         self.shortcut_target = shortcut_target
+        self.special_folder = special_folder
         self.web_url = web_url
 
     def __repr__(self) -> str:  # pragma: no cover - depuración
@@ -102,6 +105,11 @@ class ArchivoRemoto:
     @property
     def es_shortcut(self) -> bool:
         return self.mime_type == "application/vnd.google-apps.shortcut"
+
+    @property
+    def es_boveda_personal(self) -> bool:
+        """OneDrive Personal Vault: carpeta cifrada, no sincronizable por API."""
+        return self.special_folder == "personalVault"
 
     @property
     def extension_exportacion(self) -> str | None:

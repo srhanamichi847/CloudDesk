@@ -40,7 +40,7 @@ TOKEN_INICIAL = "@delta:inicio"
 LIMITE_SIMPLE = 4 << 20          # 4 MiB: a partir de aquí, upload session
 BLOQUE_SESION = 10 << 20         # múltiplo de 320 KiB recomendado por Microsoft
 SELECCION_ITEM = (
-    "id,name,size,lastModifiedDateTime,folder,file,parentReference,deleted,root,webUrl"
+    "id,name,size,lastModifiedDateTime,folder,file,specialFolder,parentReference,deleted,root,webUrl"
 )
 SELECCION_DELTA = SELECCION_ITEM
 
@@ -52,6 +52,7 @@ def _q(valor: str) -> str:
 def archivo_desde_graph(item: dict, padre: str | None = None) -> ArchivoRemoto:
     """Traduce un ``driveItem`` de Graph a ``ArchivoRemoto`` neutro."""
     es_carpeta = "folder" in item and item.get("folder") is not None
+    especial = (item.get("specialFolder") or {}).get("name")
     facet_file = item.get("file") or {}
     hashes = facet_file.get("hashes") or {}
     sha1 = hashes.get("sha1Hash")
@@ -78,6 +79,7 @@ def archivo_desde_graph(item: dict, padre: str | None = None) -> ArchivoRemoto:
         modified_time=item.get("lastModifiedDateTime"),
         parents=padres,
         trashed=bool(item.get("deleted")),
+        special_folder=especial,
         web_url=item.get("webUrl"),
     )
 

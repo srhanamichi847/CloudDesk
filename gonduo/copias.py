@@ -74,7 +74,9 @@ def _comprobar(hecho: bool) -> None:
 
 def _hijos(cliente: ClienteNube, file_id: str) -> list[ArchivoRemoto]:
     return [
-        a for a in cliente.listar_hijos(file_id) if not a.es_shortcut and not a.trashed
+        a
+        for a in cliente.listar_hijos(file_id)
+        if not a.es_shortcut and not a.es_boveda_personal and not a.trashed
     ]
 
 
@@ -245,7 +247,7 @@ def _nube_a_local(
     if cancelado is not None:
         _comprobar(cancelado())
     meta = cliente.obtener(file_id)
-    if meta is None or meta.trashed or meta.es_shortcut:
+    if meta is None or meta.trashed or meta.es_shortcut or meta.es_boveda_personal:
         return
     if esta_ignorada(meta.name, patrones):
         return
