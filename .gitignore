@@ -1,0 +1,29 @@
+# Credenciales y estado local (NUNCA subir a git)
+credentials.json
+token.json
+*.db
+*.db-wal
+*.db-shm
+*.log
+sync.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+
+# Herramientas
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Flatpak
+build-dir/
+.flatpak-builder/
+flatpak/python3-requirements.json
+*.flatpak

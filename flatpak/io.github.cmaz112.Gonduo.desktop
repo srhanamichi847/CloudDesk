@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Gonduo
+Comment=Sync Google Drive and OneDrive with local folders and edit with ONLYOFFICE
+Exec=gonduo-gui
+Icon=io.github.cmaz112.Gonduo
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;Utility;
+Keywords=cloud;drive;onedrive;sync;onlyoffice;
+StartupNotify=true
+StartupWMClass=gonduo

@@ -1,0 +1,14 @@
+google-api-python-client>=2.100.0
+google-auth>=2.23.0
+google-auth-oauthlib>=1.1.0
+requests>=2.31.0
+watchdog>=3.0.0
+PySide6>=6.6          # interfaz gráfica (gonduo gui)
+
+# Opcional: icono en la bandeja del sistema (--tray)
+# pystray>=0.19.5
+# pillow>=10.0.0
+
+# Desarrollo
+# pytest>=7.4
+# ruff>=0.6

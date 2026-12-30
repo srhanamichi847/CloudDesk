@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.cmaz112.Gonduo</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Gonduo</name>
+  <summary>Multi-cloud workspace for Google Drive and OneDrive with local mirror folders</summary>
+  <description>
+    <p>
+      Mirror-sync client for Google Drive and OneDrive with an Explorer-style
+      file manager interface. Every account (profile) keeps its own SQLite
+      database, token, credentials and mirror folder isolated inside the
+      Flatpak sandbox.
+    </p>
+    <p>
+      Includes hot account switching, a transfer queue with progress and cancel,
+      online-only files with on-demand download, conflict resolution without
+      data loss, three-way copies (PC to cloud, cloud to PC and cloud to cloud)
+      and document opening with ONLYOFFICE Desktop Editors, LibreOffice, WPS
+      Office or Calligra Suite.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.cmaz112.Gonduo.desktop</launchable>
+  <url type="homepage">https://github.com/cmaz112/Gonduo</url>
+  <developer_name>Gonduo Contributors</developer_name>
+  <branding>
+    <color type="primary" scheme_preference="light">#2563eb</color>
+    <color type="primary" scheme_preference="dark">#38bdf8</color>
+  </branding>
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Account picker on first launch</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/cmaz112/Gonduo/main/capturas/01-bienvenida.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Main window with Google Drive and OneDrive side by side</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/cmaz112/Gonduo/main/capturas/02-principal.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Copy-to context menu</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/cmaz112/Gonduo/main/capturas/03-copiar.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Move confirmation dialog</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/cmaz112/Gonduo/main/capturas/04-mover.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Transfer queue / activity log</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/cmaz112/Gonduo/main/capturas/05-actividad.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.4.0" date="2026-12-28">
+      <description>
+        <p>Three-way transfers (PC to cloud, cloud to PC, cloud to cloud),
+        account deletion with mirror cleanup, Settings-only factory reset,
+        ES/EN interface, and Google/OneDrive sync fixes.</p>
+      </description>
+    </release>
+    <release version="0.3.0" date="2026-12-27">
+      <description>
+        <p>Renamed to Gonduo with its own icon and a base ready to test real
+        Google Drive and OneDrive accounts (OAuth 2.0/PKCE, BYO mode).</p>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-12-27">
+      <description>
+        <p>Soporte dual Google Drive + OneDrive, perfiles aislados, selector inicial, interfaz Explorer y ONLYOFFICE.</p>
+      </description>
+    </release>
+  </releases>
+  <requires>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </requires>
+</component>

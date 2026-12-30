@@ -1,0 +1,21 @@
+[Unit]
+Description=Gonduo (mirror sync for Google Drive / OneDrive)
+Documentation=https://github.com/cmaz112/Gonduo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust the path if you cloned the project elsewhere (default: ~/Gonduo)
+WorkingDirectory=%h/Gonduo
+ExecStart=%h/Gonduo/venv/bin/python %h/Gonduo/Gonduo.py sync
+Restart=on-failure
+RestartSec=10
+# Evita que el sistema lo mate por inactividad
+TimeoutStopSec=30
+
+# Entorno gráfico mínimo para OAuth y bandeja (opcional)
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

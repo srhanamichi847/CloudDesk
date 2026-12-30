@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gonduo"
+version = "0.4.0"
+description = "Gonduo: mirror sync and multi-cloud desktop workspace for Google Drive and OneDrive on Linux (GUI + CLI)"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "MIT" }
+dependencies = [
+    "google-api-python-client>=2.100.0",
+    "google-auth>=2.23.0",
+    "google-auth-oauthlib>=1.1.0",
+    "requests>=2.31.0",
+    "watchdog>=3.0.0",
+    "PySide6>=6.6",
+]
+
+[project.optional-dependencies]
+tray = ["pystray>=0.19.5", "pillow>=10.0.0"]
+dev = ["ruff>=0.4", "mypy>=1.8", "pytest>=7.4"]
+
+[project.scripts]
+gonduo = "gonduo.cli:main"
+gonduo-gui = "gonduo.gui:ejecutar_gui"
+
+[tool.setuptools.packages.find]
+include = ["gonduo*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Qt exige `QModelIndex()` como valor por defecto en las sobreescrituras.
+"gonduo/gui/*.py" = ["B008", "N802"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
