@@ -1,6 +1,6 @@
 [Unit]
 Description=Gonduo (mirror sync for Google Drive / OneDrive)
-Documentation=https://github.com/cmaz112/Gonduo
+Documentation=https://github.com/Cmazu112/Gonduo
 After=network-online.target
 Wants=network-online.target
 

@@ -3,6 +3,10 @@
 Esta guía explica, paso a paso y en orden, cómo instalar **Gonduo** y
 conectar Google Drive y OneDrive.
 
+> **Idioma:** guía en español. El **Paso 1 (instalación)** y la sección
+> **Desinstalar / Uninstall** incluyen bloques completos en inglés y español;
+> la documentación completa en inglés está en [README.md](../README.md).
+
 Cada pantalla lleva un **marcador de captura** con el formato:
 
 ```
@@ -16,32 +20,120 @@ maquetes en la documentación final.
 
 ## Requisitos previos
 
-* Linux con Flatpak instalado.
+* Linux con soporte Flatpak y red para la primera compilación.
+* `git`, `flatpak` y `flatpak-builder` (el bloque de tu distro los instala).
+* ~1,5–2 GB de disco para el runtime/SDK de Freedesktop y las ruedas de PySide6.
 * Navegador web disponible (para autorizar las cuentas).
 * (Opcional) ONLYOFFICE Desktop Editors si quieres editar documentos.
 
 ---
 
-## Paso 1 — Instalar el Flatpak
+## Paso 1 — Instalar Gonduo / Install Gonduo
+
+### Español
+
+> **Nota honesta:** Gonduo **todavía no está publicado como binario de un clic
+> en Flathub**. El flujo actual **compila e instala desde el código fuente**
+> con `flatpak-builder` mediante `./scripts/instalar-flatpak.sh`. La primera
+> compilación descarga el runtime y el SDK de Freedesktop (~1,5–2 GB) y las
+> ruedas de PySide6, y tarda varios minutos; las siguientes reutilizan la
+> caché.
+
+Requisitos: `flatpak`, `flatpak-builder`, `git`, el remoto `flathub` y
+conexión a internet. Elige tu distribución y ejecuta el bloque completo (los
+comandos son idénticos para todas las distribuciones):
+
+**Debian / Ubuntu / PikaOS (`apt`)**
 
 ```bash
-flatpak install --user io.github.cmaz112.Gonduo
+sudo apt update && sudo apt install -y flatpak flatpak-builder git
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+git clone https://github.com/Cmazu112/Gonduo.git ~/gonduo-src
+cd ~/gonduo-src
+./scripts/instalar-flatpak.sh
 ```
 
-> Si lo instalas desde el archivo compilado:
-> ```bash
-> flatpak install --user ./gonduo.flatpak
-> ```
-
-**Forma rápida (instalar y abrir):**
+**Arch / CachyOS (`pacman`)**
 
 ```bash
-flatpak install --user io.github.cmaz112.Gonduo && flatpak run io.github.cmaz112.Gonduo
+sudo pacman -Syu --needed flatpak flatpak-builder git
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+git clone https://github.com/Cmazu112/Gonduo.git ~/gonduo-src
+cd ~/gonduo-src
+./scripts/instalar-flatpak.sh
 ```
 
-[CAPTURA: terminal con la orden `flatpak install` ejecutándose | resaltar la
-línea que muestra "Installing…" y el nombre `io.github.cmaz112.Gonduo` |
-debe leerse "Gonduo — Sincroniza Google Drive y OneDrive"]
+**Fedora (`dnf`)**
+
+```bash
+sudo dnf install -y flatpak flatpak-builder git
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+git clone https://github.com/Cmazu112/Gonduo.git ~/gonduo-src
+cd ~/gonduo-src
+./scripts/instalar-flatpak.sh
+```
+
+**openSUSE (`zypper`)**
+
+```bash
+sudo zypper refresh && sudo zypper install -y flatpak flatpak-builder git
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+git clone https://github.com/Cmazu112/Gonduo.git ~/gonduo-src
+cd ~/gonduo-src
+./scripts/instalar-flatpak.sh
+```
+
+> **Importante:** clona en `~/gonduo-src`, no en `~/Gonduo`: `~/Gonduo/` es la
+> raíz de las carpetas espejo y el sandbox Flatpak tiene acceso a ella.
+
+El script hace 4 pasos: comprueba herramientas y `flathub`, instala el SDK y el
+runtime si faltan, genera `flatpak/python3-requirements.json` en un venv
+temporal si no existe y compila/instala con `flatpak-builder --user --install`.
+Opciones: `--requisitos`, `--limpiar`, `--ayuda`; su salida es bilingüe ES/EN.
+
+Después de instalar:
+
+```bash
+flatpak run io.github.cmaz112.Gonduo
+flatpak run --command=gonduo io.github.cmaz112.Gonduo --help
+flatpak install --user flathub org.onlyoffice.desktopeditors
+```
+
+[CAPTURA: terminal con `./scripts/instalar-flatpak.sh` ejecutándose | resaltar
+la línea "Building and installing io.github.cmaz112.Gonduo" y el mensaje final
+"[EN] Installation completed." | debe leerse "Gonduo — Sincroniza Google Drive
+y OneDrive"]
+
+### English
+
+> **Honest note:** Gonduo is **not yet published as a one-click binary on
+> Flathub**. The current flow **compiles and installs from source** with
+> `flatpak-builder` through `./scripts/instalar-flatpak.sh`. The first build
+> downloads the Freedesktop runtime/SDK (~1.5–2 GB) and PySide6 wheels and
+> takes several minutes; later builds reuse the cache.
+
+Requirements: `flatpak`, `flatpak-builder`, `git`, the `flathub` remote and
+network access. Use the four distribution blocks in the Spanish section above
+(Debian/Ubuntu/PikaOS, Arch/CachyOS, Fedora, openSUSE); the commands are
+language-independent and already include adding Flathub with `--user`,
+cloning https://github.com/Cmazu112/Gonduo.git into `~/gonduo-src` and running
+`./scripts/instalar-flatpak.sh`.
+
+> **Important:** clone into `~/gonduo-src`, not `~/Gonduo`: `~/Gonduo/` is the
+> mirror folder root exposed to the Flatpak sandbox.
+
+The script checks tools and `flathub`, installs the SDK/runtime if missing,
+generates `flatpak/python3-requirements.json` in a temporary venv if missing,
+and builds/installs with `flatpak-builder --user --install`. Options:
+`--requisitos`, `--limpiar`, `--ayuda`; output is bilingual ES/EN.
+
+After installing:
+
+```bash
+flatpak run io.github.cmaz112.Gonduo
+flatpak run --command=gonduo io.github.cmaz112.Gonduo --help
+flatpak install --user flathub org.onlyoffice.desktopeditors
+```
 
 > Icono de la aplicación: el lanzador del menú y la barra de tareas muestran el
 > **logotipo de Gonduo** (nube blanca sobre un escritorio, degradado azul).
@@ -335,7 +427,8 @@ nombre de la cuenta en cabecera y "Sincronizando…" o "Al día"]
 * **Empezar de cero** (borra cuentas, tokens, bases, cachés y carpetas espejo):
   **Configuración → Restablecer Gonduo (de fábrica)…** (casilla *Conservar
   las carpetas espejo* para no borrar tus archivos), o en la terminal
-  `python Gonduo.py reset --fabrica -y`.
+  `flatpak run --command=gonduo io.github.cmaz112.Gonduo reset --fabrica -y`
+  (desde el repo con venv: `python Gonduo.py reset --fabrica -y`).
 
 ---
 
@@ -356,22 +449,189 @@ nombre de la cuenta en cabecera y "Sincronizando…" o "Al día"]
 
 ---
 
-## Desinstalar
+## Desinstalar / Uninstall
 
-**Desinstalar solo la app** (conserva tus cuentas y carpetas):
+### Español
+
+> **Aviso importante:** `flatpak uninstall` **solo quita la aplicación**. No
+> limpia por sí solo `~/.var/app/io.github.cmaz112.Gonduo/`, ni el remoto local
+> `gonduo-origin` si lo registraste, ni `build-dir`/`.flatpak-builder`, ni el
+> repositorio clonado. El script `./scripts/desinstalar-flatpak.sh` gestiona
+> esas limpiezas con confirmaciones seguras y opciones claras.
+
+**Desinstalación interactiva** (pregunta por cada limpieza; por defecto
+conserva todo):
+
+```bash
+./scripts/desinstalar-flatpak.sh
+```
+
+**Desinstalar la app conservando los datos** (cuentas, tokens, estado y
+carpetas espejo):
+
+```bash
+./scripts/desinstalar-flatpak.sh --conservar-datos
+```
+
+Equivalente directo con Flatpak (no borra datos ni restos extra):
 
 ```bash
 flatpak uninstall --user io.github.cmaz112.Gonduo
 ```
 
-**Desinstalar la app y sus datos** (cuentas, tokens y estado):
+**Desinstalar la app borrando sus datos** (cuentas, tokens, bases y caché):
+
+```bash
+./scripts/desinstalar-flatpak.sh --purgar-datos
+```
+
+Equivale a estos dos comandos (el segundo garantiza que la carpeta de datos
+desaparece):
 
 ```bash
 flatpak uninstall --user --delete-data io.github.cmaz112.Gonduo
+rm -rf ~/.var/app/io.github.cmaz112.Gonduo
 ```
 
-> Tus **carpetas espejo** (`~/GonduoSync/…`) no se borran nunca con estos
-> comandos: son archivos tuyos. Bórralas a mano solo si ya no las necesitas:
-> ```bash
-> rm -rf ~/GonduoSync
-> ```
+**Desinstalar app + datos + build/caché + origen local** (sin preguntas):
+
+```bash
+./scripts/desinstalar-flatpak.sh --purgar-datos --limpiar-build --retirar-origen --si
+```
+
+Opciones del script (`--ayuda` muestra la ayuda bilingüe ES/EN):
+
+| Opción | Qué hace |
+|---|---|
+| `--purgar-datos` | Borra `~/.var/app/io.github.cmaz112.Gonduo/` (pide confirmación; con `--si` no pregunta) |
+| `--conservar-datos` | Conserva los datos sin preguntar |
+| `--limpiar-build` | Borra `build-dir`, `.flatpak-builder`, `flatpak/.flatpak-builder` y `~/.cache/flatpak-builder` (pide confirmación) |
+| `--limpiar-runtime` | Ejecuta `flatpak uninstall --unused --user` (solo runtimes/SDK no usados) |
+| `--retirar-origen` | Retira el remoto local `gonduo-origin` si existe y ninguna otra app lo usa |
+| `--solo-desinstalar` | Solo desinstala la app; no ofrece limpiezas |
+| `--si`, `--yes`, `-y` | Responde sí a las confirmaciones de las acciones pedidas explícitamente (no activa limpiezas por sí solo) |
+| `-h`, `--help`, `--ayuda` | Muestra la ayuda bilingüe |
+
+Sin opciones, el script desinstala la app y luego pregunta interactivamente por
+datos, build/caché y `gonduo-origin` (por defecto: no). En una terminal no
+interactiva las confirmaciones son no salvo que uses `--si` con opciones
+explícitas.
+
+**Qué borra cada paso y qué queda intacto:**
+
+| Elemento | Lo borra | Qué ocurre / notas |
+|---|---|---|
+| Instalación de la app: `~/.local/share/flatpak/app/io.github.cmaz112.Gonduo/` (usuario) o `/var/lib/flatpak/app/io.github.cmaz112.Gonduo/` (sistema), y accesos del menú/icono | `flatpak uninstall --user io.github.cmaz112.Gonduo` (o `--system`) | Quita la app. `flatpak uninstall` a secas **no** borra `~/.var/app/...` ni `gonduo-origin`. |
+| Datos de la app: `~/.var/app/io.github.cmaz112.Gonduo/` (perfiles, `credentials.json`, `token.json`, `config.json`, `perfiles.json`, `estado.db`, caché) | `flatpak uninstall --delete-data`, el script con `--purgar-datos`, o `rm -rf` | Irreversible. Se conserva si no lo pides/confirmas. |
+| Carpeta espejo `~/Gonduo/` (tus archivos sincronizados) | **Nunca** (ni Flatpak ni el script) | Son archivos tuyos. Bórrala a mano solo si ya no la necesitas: `rm -rf ~/Gonduo` |
+| Remoto/origen local `gonduo-origin` (si lo registraste) | Script con `--retirar-origen`, o `flatpak remote-delete --user gonduo-origin` | El script se salta su retirada si otra app usa ese origen. |
+| Build/caché: `build-dir`, `.flatpak-builder`, `flatpak/.flatpak-builder`, `~/.cache/flatpak-builder` | Script con `--limpiar-build`, o `rm -rf` a mano | Restos de `flatpak-builder`; se conservan salvo que lo pidas. |
+| Repositorio clonado `~/gonduo-src` | **No** lo borra el script | Bórralo a mano tras desinstalar: `cd ~ && rm -rf ~/gonduo-src` |
+| Runtime/SDK `org.freedesktop.Platform//25.08` y `org.freedesktop.Sdk//25.08` | Script con `--limpiar-runtime` (`flatpak uninstall --unused --user`), o desinstalación explícita manual | Son compartidos; `--unused` solo retira lo que ninguna otra app Flatpak usa. |
+
+**Verificación:**
+
+```bash
+flatpak list --app --columns=application,origin | grep -i gonduo || echo "not installed"
+test -d ~/.var/app/io.github.cmaz112.Gonduo && echo "data exists" || echo "data absent"
+flatpak remotes --columns=name | grep -x gonduo-origin || echo "no gonduo-origin"
+ls -ld ~/gonduo-src/build-dir ~/gonduo-src/.flatpak-builder ~/.cache/flatpak-builder 2>/dev/null || true
+```
+
+**Comportamiento ante fallos:**
+
+* Si la app o un directorio no existen, no es error: el script es idempotente
+  e informa de cada paso.
+* Nunca ejecuta `sudo`. Si Gonduo está instalado para todo el sistema, `--system`
+  puede pedir autenticación; si falla, imprime el comando
+  `sudo flatpak uninstall --system io.github.cmaz112.Gonduo` y continúa.
+* Si Gonduo está abierto, ciérralo desde la bandeja (*Salir por completo*) o
+  ejecuta `flatpak kill io.github.cmaz112.Gonduo` antes de desinstalar.
+* Si otra app usa `gonduo-origin`, el script no lo retira y lo avisa.
+* Código de salida `0` si todos los pasos pedidos se completaron y `1` si
+  alguno falló; los mensajes muestran el comando manual para reintentar.
+
+### English
+
+> **Important:** `flatpak uninstall` **only removes the application**. It does
+> not clean `~/.var/app/io.github.cmaz112.Gonduo/`, the local `gonduo-origin`
+> remote if you registered it, `build-dir`/`.flatpak-builder`, or the cloned
+> repository. `./scripts/desinstalar-flatpak.sh` manages those cleanups with
+> safe confirmations and clear flags (bilingual ES/EN output).
+
+**Interactive uninstall (asks about each cleanup; safe default: keep everything):**
+
+```bash
+./scripts/desinstalar-flatpak.sh
+```
+
+**Uninstall the app and keep data:**
+
+```bash
+./scripts/desinstalar-flatpak.sh --conservar-datos
+```
+
+Direct Flatpak equivalent:
+
+```bash
+flatpak uninstall --user io.github.cmaz112.Gonduo
+```
+
+**Uninstall the app and delete its data:**
+
+```bash
+./scripts/desinstalar-flatpak.sh --purgar-datos
+```
+
+Direct equivalent:
+
+```bash
+flatpak uninstall --user --delete-data io.github.cmaz112.Gonduo
+rm -rf ~/.var/app/io.github.cmaz112.Gonduo
+```
+
+**Uninstall app + data + build/cache + local origin:**
+
+```bash
+./scripts/desinstalar-flatpak.sh --purgar-datos --limpiar-build --retirar-origen --si
+```
+
+Flags: `--purgar-datos`, `--conservar-datos`, `--limpiar-build`,
+`--limpiar-runtime`, `--retirar-origen`, `--solo-desinstalar`, `--si`/`--yes`/`-y`,
+`-h`/`--help`/`--ayuda` (see the Spanish table above; meanings are identical).
+
+What each step removes and what stays intact:
+
+* `flatpak uninstall` removes the app only; `--delete-data` (or the script's
+  `--purgar-datos`) removes `~/.var/app/io.github.cmaz112.Gonduo/`. Plain
+  `flatpak uninstall` keeps that folder.
+* Mirror folder `~/Gonduo/` is **never** removed by Flatpak or the script
+  (user files). Delete manually only if you no longer need it:
+  `rm -rf ~/Gonduo`
+* Local remote/origin `gonduo-origin` is not removed by `flatpak uninstall`;
+  the script removes it with `--retirar-origen` only if present and unused by
+  other apps.
+* `build-dir`, `.flatpak-builder`, `flatpak/.flatpak-builder` and
+  `~/.cache/flatpak-builder` are removed only with `--limpiar-build` or
+  manually.
+* Cloned repo `~/gonduo-src` is **not** removed by the script; remove it
+  manually after uninstalling: `cd ~ && rm -rf ~/gonduo-src`
+* Freedesktop runtime/SDK `org.freedesktop.Platform//25.08` and
+  `org.freedesktop.Sdk//25.08` are shared and not removed by app uninstall;
+  `--limpiar-runtime` runs `flatpak uninstall --unused --user`.
+
+Verification:
+
+```bash
+flatpak list --app --columns=application,origin | grep -i gonduo || echo "not installed"
+test -d ~/.var/app/io.github.cmaz112.Gonduo && echo "data exists" || echo "data absent"
+flatpak remotes --columns=name | grep -x gonduo-origin || echo "no gonduo-origin"
+ls -ld ~/gonduo-src/build-dir ~/gonduo-src/.flatpak-builder ~/.cache/flatpak-builder 2>/dev/null || true
+```
+
+Failure behaviour: missing app/directories are not errors (idempotent);
+`sudo` is never invoked (system removal may require
+`sudo flatpak uninstall --system io.github.cmaz112.Gonduo`); quit a running
+instance from the tray or with `flatpak kill io.github.cmaz112.Gonduo`; the
+script skips `gonduo-origin` when another app uses it; exit code is `0` when
+all requested steps succeed and `1` if any requested step fails.
