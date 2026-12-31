@@ -56,12 +56,16 @@ cd ~/gonduo-src
 **Arch / CachyOS (`pacman`)**
 
 ```bash
-sudo pacman -Syu --needed flatpak flatpak-builder git
+sudo pacman -S --needed flatpak flatpak-builder git
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 git clone https://github.com/Cmazu112/Gonduo.git ~/gonduo-src
 cd ~/gonduo-src
 ./scripts/instalar-flatpak.sh
 ```
+
+> **Nota Arch / CachyOS:** se usa `pacman -S --needed` para instalar solo lo
+> que falta. Para una actualización completa del sistema usa `sudo pacman -Syu`
+> (actualiza todo el sistema).
 
 **Fedora (`dnf`)**
 
